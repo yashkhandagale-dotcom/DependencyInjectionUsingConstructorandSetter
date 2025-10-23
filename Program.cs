@@ -1,65 +1,85 @@
 ﻿using System;
 
-namespace DependencyInjection {
-
-    public class Hammer {
-        public void Use() { 
-            Console.WriteLine("Hammering nails.");
-        }
+namespace DependencyInjection
+{
+    public interface ISaw{
+        void Cut();
     }
 
-    public class Saw {
-        public void Use() { 
-            Console.WriteLine("Cutting wood.");
-        }
-    }
-
-    //public class Builder
-    //{// Dependency Injection via Constructor
-    //    private Hammer _hammer;
-    //    private Saw _saw;
-    //    public Builder(Hammer hammer, Saw saw)
-    //    {
-    //        _hammer = hammer;
-    //        _saw = saw;
-    //    }
-    //    public void Build()
-    //    {
-    //        _hammer.Use();
-    //        Console.WriteLine("Building a house.");
-    //        _saw.Use();
-    //        Console.WriteLine("Finishing the house.");
-    //    }
-    //}
-
-    //setter dependency injection
-    public class  Builder
+    public interface IHammer
     {
-        public Hammer _hammer { get; set; }
-        public Saw _saw { get; set; }
-        public void Build() { 
-           _hammer.Use();
-              Console.WriteLine("Building a house.");
-              _saw.Use();
-                Console.WriteLine("Finishing the house.");
+        void Nail();
+    }
+
+    public class Saw : ISaw
+    {
+        public void Cut()
+        {
+            Console.WriteLine("Using saw to cut wood.");
         }
     }
 
+    public class Hammer : IHammer
+    {
+        public void Nail()
+        {
+            Console.WriteLine("Using hammer to nail wood.");
+        }
+    }
+    public class ElectricSaw : ISaw
+    {
+        public void Cut()
+        {
+            Console.WriteLine("Using electric saw to cut wood faster.");
+        }
+    }
 
+    public class RubberHammer : IHammer
+    {
+        public void Nail()
+        {
+            Console.WriteLine("Using rubber hammer, gentler on surfaces.");
+        }
+    }
+    public class Builder
+    {
+        private readonly ISaw _saw;
+        private readonly IHammer _hammer;
 
+        public Builder(ISaw saw, IHammer hammer)
+        {
+            _saw = saw;
+            _hammer = hammer;
+        }
+
+        public void Build()
+        {
+            _saw.Cut();
+            _hammer.Nail();
+            Console.WriteLine("Building the house.");
+        }
+    }
 
     class Program
     {
         static void Main(string[] args)
         {
-            Hammer hammer = new Hammer();
-            Saw saw = new Saw();
-            Builder builder = new Builder();
-            builder._hammer = hammer;
-            builder._saw = saw;
+            ISaw saw = new Saw();
+            IHammer hammer = new Hammer();
+
+            Builder builder = new Builder(saw, hammer);
+            Console.WriteLine("Building with original tools:");
             builder.Build();
-             
-            Console.WriteLine("Hello, World!");
+
+            Console.WriteLine();
+            ISaw electricSaw = new ElectricSaw();
+            IHammer rubberHammer = new RubberHammer();
+
+            Builder builderWithNewTools = new Builder(electricSaw, rubberHammer);
+            Console.WriteLine("Building with swapped (alternative) tools:");
+            builderWithNewTools.Build();
+
+            Console.WriteLine("Done!");
         }
     }
 }
